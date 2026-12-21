@@ -1,0 +1,60 @@
+name: Build e publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar o código
+        run: |
+          for f in app.js ui.js store.js ocr.js util.js; do cp "$f" /tmp/check.mjs; node --check /tmp/check.mjs; done
+          node --check sw.js
+
+      - name: Instalar ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Montar a pasta dist
+        run: |
+          mkdir -p dist/icons
+          cp index.html manifest.webmanifest sw.js style.css app.js ui.js store.js ocr.js util.js dist/
+          touch dist/.nojekyll
+
+      - name: Gerar os ícones a partir do logo.png
+        run: |
+          W="-background white -alpha remove -alpha off"
+          convert logo.png $W -resize 192x192 dist/icons/icon-192.png
+          convert logo.png $W -resize 512x512 dist/icons/icon-512.png
+          convert logo.png $W -resize 360x360 -gravity center -extent 512x512 dist/icons/maskable-512.png
+          convert logo.png $W -resize 180x180 dist/icons/apple-touch-icon.png
+          convert logo.png $W -resize 32x32 dist/icons/favicon-32.png
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
