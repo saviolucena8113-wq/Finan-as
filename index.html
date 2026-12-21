@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Minhas Finanças</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d7a4f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icons/icon-192.png" alt="">
+    <b>Minhas Finanças</b>
+    <button id="inst" class="sm hide">📲 Instalar</button>
+  </header>
+  <input type="file" id="file" accept="image/*" class="hide">
+  <div id="ed" class="card hide"></div>
+  <main id="v-home">
+    <button onclick="App.pick(null)" class="big-btn">📷 Enviar comprovante</button>
+    <div id="campos"></div>
+    <div class="card">
+      <div class="lbl">Criar outro campo</div>
+      <input id="nn" placeholder="Nome (ex: Carro, Viagem)">
+      <select id="nt">
+        <option value="p">Tipo pessoal (salário, contas)</option>
+        <option value="l">Tipo negócio (compras e lucro)</option>
+      </select>
+      <button class="sec" onclick="App.novoCampo()">+ Criar campo</button>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="sec" onclick="App.backup()">⬇️ Backup</button>
+      <button class="sec" onclick="document.getElementById('imp').click()">⬆️ Restaurar</button>
+    </div>
+    <input type="file" id="imp" accept="application/json" class="hide">
+  </main>
+  <main id="v-c" class="hide"></main>
+  <div id="pop"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
